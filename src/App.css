@@ -132,6 +132,7 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   background: var(--olive-deep);
 }
 .hud {
+  position: relative;
   width: 100%;
   flex: 0 0 auto;
   min-height: 78px;
@@ -217,10 +218,46 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
 }
 .bar-fill.low { background: var(--rose); }
 .hostile-mark { margin-right: .25rem; color: var(--rose); font-size: .74rem; }
-.hud-ammo { padding-right: .8rem; }
+.hud-ammo { height: auto; min-height: 56px; padding-right: .8rem; }
 .hud-ammo i { color: var(--pink); font-style: normal; opacity: .8; }
 .reload-track { height: 3px; margin-top: 4px; background: #151d14; }
 .reload-fill { height: 100%; background: var(--rose); transition: width .12s linear; }
+.weapon-heading { display: flex; align-items: center; justify-content: space-between; gap: .25rem; }
+.weapon-status { color: var(--pink); font: 700 .48rem ui-monospace, "Courier New", monospace; white-space: nowrap; }
+.weapon-slots { display: flex; gap: 3px; margin-top: 3px; }
+.weapon-slot {
+  width: 15px;
+  height: 12px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #edbeca36;
+  color: #c1b1a2;
+  font: 700 .48rem ui-monospace, "Courier New", monospace;
+  opacity: .42;
+}
+.weapon-slot.owned { border-color: var(--weapon-color); color: var(--weapon-color); opacity: .82; }
+.weapon-slot.selected {
+  border-color: var(--weapon-color);
+  background: var(--weapon-color);
+  color: var(--olive-dark);
+  opacity: 1;
+  box-shadow: 0 0 5px var(--weapon-color);
+}
+.weapon-notice {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + .12rem);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: .3rem .6rem;
+  border: 1px solid var(--pink);
+  background: #1d271beF;
+  color: var(--light-pink);
+  font: 900 .62rem ui-monospace, "Courier New", monospace;
+  letter-spacing: .08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .hud-pause {
   min-width: 82px;
   display: flex;
@@ -310,7 +347,10 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   .hud-heading .hud-value { font-size: .74rem; }
   .hud-heading .hud-value small { font-size: .52rem; }
   .hud-stat:nth-of-type(5) .hud-label { font-size: .43rem; }
-  .hud-ammo { grid-column: span 2; }
+  .hud-ammo { grid-column: span 2; min-height: 52px; }
+  .weapon-status { font-size: .4rem; }
+  .weapon-slot { width: 13px; height: 10px; font-size: .42rem; }
+  .weapon-notice { font-size: .55rem; }
   .hud-pause { min-width: 0; margin: 0 .2rem; padding: .42rem .25rem !important; font-size: .58rem; }
   .stage { flex: 1 1 auto; }
   .touch-controls {

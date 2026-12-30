@@ -4,7 +4,15 @@ import useKeyboard from "../hooks/useKeyboard";
 import { ARENA } from "../game/player";
 import { createGameState, getHudSnapshot, updateGame } from "../game/engine";
 import { drawGame } from "../game/render";
+import { WEAPON_ORDER } from "../game/weapons";
 import { playSound, unlockSound } from "../game/sound";
+
+const WEAPON_KEY_MAP = Object.fromEntries(
+  WEAPON_ORDER.flatMap((weapon, index) => [
+    [`Digit${index + 1}`, weapon],
+    [`Numpad${index + 1}`, weapon],
+  ]),
+);
 
 const SOUND_EVENTS = {
   reload_started: "reload",
@@ -24,6 +32,8 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
   const touchFiring = useRef(false);
   const touchMove = useRef({ x: 0, y: 0 });
   const reloadRequested = useRef(false);
+  const pendingWeapon = useRef(null);
+  const pendingWeaponStep = useRef(0);
   const handlers = useRef({});
   handlers.current = { onHud, onGameOver };
 
@@ -63,21 +73,31 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
     };
     const keyDown = (event) => {
       if (event.code === "Space" || event.code === "KeyR") unlockSound();
+      if (!paused && !event.repeat && WEAPON_KEY_MAP[event.code]) {
+        pendingWeapon.current = WEAPON_KEY_MAP[event.code];
+      }
+    };
+    const wheel = (event) => {
+      if (paused || event.deltaY === 0) return;
+      event.preventDefault();
+      pendingWeaponStep.current = Math.sign(event.deltaY);
     };
     const up = () => {
       pointerFiring.current = false;
     };
     canvas.addEventListener("pointermove", toArena);
     canvas.addEventListener("pointerdown", down);
+    canvas.addEventListener("wheel", wheel, { passive: false });
     window.addEventListener("pointerup", up);
     window.addEventListener("keydown", keyDown);
     return () => {
       canvas.removeEventListener("pointermove", toArena);
       canvas.removeEventListener("pointerdown", down);
+      canvas.removeEventListener("wheel", wheel);
       window.removeEventListener("pointerup", up);
       window.removeEventListener("keydown", keyDown);
     };
-  }, []);
+  }, [paused]);
 
   useGameLoop((dt) => {
     const current = state.current;
@@ -96,14 +116,20 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
         aimY: mouse.current.y,
         firing: pointerFiring.current || touchFiring.current || pressed.has("Space"),
         reload: pressed.has("KeyR") || reloadRequested.current,
+        switchWeapon: pendingWeapon.current,
+        switchStep: pendingWeaponStep.current,
       };
       reloadRequested.current = false;
+      pendingWeapon.current = null;
+      pendingWeaponStep.current = 0;
 
       const events = updateGame(current, input, dt);
       for (const event of events) {
         if (SOUND_EVENTS[event.type]) {
           playSound(SOUND_EVENTS[event.type]);
         } else if (event.type === "hud_update") {
+          handlers.current.onHud(getHudSnapshot(current));
+        } else if (event.type === "weapon_switched" || event.type === "weapon_unlocked") {
           handlers.current.onHud(getHudSnapshot(current));
         } else if (event.type === "game_over") {
           playSound("gameOver");

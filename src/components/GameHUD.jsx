@@ -28,13 +28,32 @@ export default function GameHUD({ hud, best, onPause }) {
       </div>
       <div className="hud-block hud-stat"><span className="hud-label">Time</span><span className="hud-value">{formatTime(hud.time)}</span></div>
       <div className="hud-block hud-ammo">
-        <span className="hud-label">Magazine <i>/ reserve</i></span>
-        <span className="hud-value accent">{hud.reloading ? 'Reloading' : `${hud.ammo} / ∞`}</span>
+        <div className="weapon-heading">
+          <span className="hud-label" style={{ color: hud.weaponColor }}>{hud.weaponName}</span>
+          <span className="weapon-status">{hud.switchCooldown > 0 ? 'SWITCHING' : hud.reloading ? 'RELOADING' : ''}</span>
+        </div>
+        <span className="hud-value accent">
+          {hud.ammo} / {Number.isFinite(hud.reserveAmmo) ? hud.reserveAmmo : '∞'}
+        </span>
         <div className="reload-track" aria-hidden="true">
           <div className="reload-fill" style={{ width: `${hud.reloading ? hud.reloadProgress * 100 : 0}%` }} />
         </div>
+        <div className="weapon-slots" aria-label="Weapon slots">
+          {hud.weapons.map((weapon) => (
+            <span
+              key={weapon.id}
+              className={`weapon-slot ${weapon.owned ? 'owned' : ''} ${weapon.selected ? 'selected' : ''}`}
+              style={{ '--weapon-color': weapon.color }}
+              aria-label={`${weapon.name}, slot ${weapon.slot}${weapon.owned ? ', owned' : ', locked'}${weapon.selected ? ', selected' : ''}`}
+              aria-current={weapon.selected ? 'true' : undefined}
+            >{weapon.slot}</span>
+          ))}
+        </div>
       </div>
       <button className="btn small hud-pause" onClick={onPause}><span aria-hidden="true">Ⅱ</span> Pause</button>
+      {hud.weaponNotice && (
+        <div className="weapon-notice" role="status">WEAPON UNLOCKED: {hud.weaponNotice}</div>
+      )}
     </header>
   )
 }

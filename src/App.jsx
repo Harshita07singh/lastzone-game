@@ -5,8 +5,34 @@ import GameHUD from './components/GameHUD'
 import PauseMenu from './components/PauseMenu'
 import GameOver from './components/GameOver'
 import { setSoundOn, unlockSound } from './game/sound'
+import { DEFAULT_WEAPON, STARTING_WEAPONS, WEAPON_ORDER, WEAPONS } from './game/weapons'
 
-const EMPTY_HUD = { hp: 100, maxHp: 100, ammo: 30, magSize: 30, reloading: false, reloadProgress: 0, kills: 0, score: 0, time: 0, enemies: 0 }
+const EMPTY_HUD = {
+  hp: 100,
+  maxHp: 100,
+  ammo: WEAPONS[DEFAULT_WEAPON].magSize,
+  reserveAmmo: WEAPONS[DEFAULT_WEAPON].reserveAmmo,
+  magSize: WEAPONS[DEFAULT_WEAPON].magSize,
+  reloading: false,
+  reloadProgress: 0,
+  weaponId: DEFAULT_WEAPON,
+  weaponName: WEAPONS[DEFAULT_WEAPON].name,
+  weaponColor: WEAPONS[DEFAULT_WEAPON].color,
+  weapons: WEAPON_ORDER.map((id, index) => ({
+    id,
+    name: WEAPONS[id].name,
+    color: WEAPONS[id].color,
+    slot: index + 1,
+    owned: STARTING_WEAPONS.includes(id),
+    selected: id === DEFAULT_WEAPON,
+  })),
+  switchCooldown: 0,
+  weaponNotice: null,
+  kills: 0,
+  score: 0,
+  time: 0,
+  enemies: 0,
+}
 const BEST_SCORE_KEY = 'last-zone-best-score'
 
 function readBestScore() {

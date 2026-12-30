@@ -79,7 +79,7 @@ function drawEnvironment(ctx, width, height) {
 
 function drawBullet(ctx, bullet) {
   ctx.save();
-  ctx.strokeStyle = "#cb7087";
+  ctx.strokeStyle = bullet.color;
   ctx.lineWidth = 4;
   ctx.lineCap = "round";
   ctx.beginPath();

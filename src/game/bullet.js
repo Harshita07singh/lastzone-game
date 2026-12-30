@@ -1,13 +1,18 @@
 import { ARENA } from './player.js'
 
-export function createBullet(x, y, angle) {
-  const speed = 720
+export function createBullet(x, y, angle, weapon) {
   return {
-    x: x + Math.cos(angle) * 26,
-    y: y + Math.sin(angle) * 26,
-    vx: Math.cos(angle) * speed,
-    vy: Math.sin(angle) * speed,
-    r: 3, damage: 1, life: 1.2,
+    x: x + Math.cos(angle) * weapon.muzzleOffset,
+    y: y + Math.sin(angle) * weapon.muzzleOffset,
+    vx: Math.cos(angle) * weapon.bulletSpeed,
+    vy: Math.sin(angle) * weapon.bulletSpeed,
+    r: weapon.bulletRadius,
+    damage: weapon.damage,
+    life: weapon.bulletLife,
+    color: weapon.color,
+    piercing: weapon.piercing,
+    hitsRemaining: weapon.piercing,
+    hitEnemies: [],
   }
 }
 
