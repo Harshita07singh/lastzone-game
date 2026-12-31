@@ -1,41 +1,84 @@
-# LAST ZONE – Survival Arena (Version 1) -->  https://last-zone-nine.vercel.app/
+# LAST ZONE
 
-React + Vite + Canvas. No backend, no extra libraries.
+LAST ZONE is a neon-styled survival arena built with React, Vite, and Canvas. It runs locally in the browser without a backend or additional runtime libraries.
 
-## Run
-    npm install
-    npm run dev
+## Features
+
+- Five campaign levels with five waves each, obstacles, escalating difficulty, and a boss encounter.
+- Optional Zone Survival mode, plus safe-zone pressure during the final waves of levels 4 and 5.
+- Five weapons, ammo and reload management, milestone unlocks, pickups, temporary power-ups, and enemy projectiles.
+- Eight enemy types, including a multi-phase boss.
+- Synthesized Web Audio effects, volume and mute controls, screen-shake and effects settings, FPS display, and aim contrast.
+- Keyboard-accessible menus, visible focus indicators, reduced-motion support, and touch controls. Best played on desktop with keyboard and mouse.
+
+## Run locally
+
+```sh
+npm install
+npm run dev
+```
+
+Create a production build with `npm run build`. The project currently has no lint script configured.
 
 ## Controls
-- Move: W A S D / arrow keys
-- Aim: mouse. Shoot: left click or Space
-- Reload: R. Pause: Esc or P
-- Switch weapons: keys 1–5 or mouse wheel. Start with pistol and rifle; unlock
-  shotgun at 15 kills, SMG at 40, and sniper at 80.
-- Walk over pickups for health, ammo, weapon crates, shields, and speed boosts.
-- Toggle Zone Survival on the main menu for safe-zone pressure in every level.
-- Main-menu and pause settings store audio volume/mute, screen shake, FPS,
-  reduced effects, and aim contrast in `lastzone_settings`.
 
-## How it is organised
-- `src/game/`      `engine.js` simulation, `weapons.js` weapon data, `render.js`
-  canvas drawing, `levels.js` campaign and wave data, `zone.js` safe-zone tuning,
-  `pickups.js` pickup definitions, `audio.js` synthesized sound, and player /
-  enemy / bullet / collision helpers
-- `src/hooks/`     `useGameLoop` (requestAnimationFrame) and `useKeyboard`
-- `src/components/` screens and HUD. `GameCanvas` keeps the fast-changing game state in a ref
-  (not React state) and only sends the HUD numbers to React 10 times per second.
-- `src/App.jsx`    switches between menu / level select / playing / paused /
-  level complete / game over
+| Action | Control |
+| --- | --- |
+| Move | W, A, S, D or arrow keys |
+| Aim | Mouse |
+| Fire | Left mouse button or Space |
+| Reload | R |
+| Pause / resume | Escape or P |
+| Switch weapon | Keys 1–5 or mouse wheel |
+| Touch movement | Drag the on-screen movement pad |
+| Touch fire / reload | On-screen FIRE / RELOAD buttons |
 
-## Campaign and survival modes
-- The campaign has five levels with five waves each, a boss wave, level-specific
-  obstacle layouts, background crops, and difficulty scaling.
-- Level completion unlocks the next level in order. The highest unlocked level
-  is stored in browser local storage as `lastzone_progress`.
-- Toggle Zone Survival on the main menu to enable timed safe-zone phases in
-  any level. Levels 4 and 5 also enable the zone during their boss wave.
-- Safe-zone phase timings, radii, damage, and minimap dimensions are tuned in
-  `src/game/zone.js`.
-- Enemy waves, boss scheduling, obstacle collision, and campaign progress are
-  defined in `src/game/levels.js` and simulated by `src/game/engine.js`.
+Walk over pickups to collect them. Use the main-menu Zone Survival toggle to enable zone pressure in every level. Level progress is stored in browser local storage as `lastzone_progress`; settings use `lastzone_settings`.
+
+## Weapons
+
+| Weapon | Magazine | Reserve (start / max) | Fire delay | Damage | Reload | Special |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Pistol | 12 | Infinite | 0.35 s | 1.5 | 1.0 s | Semi-automatic |
+| Rifle | 30 | 120 / 240 | 0.14 s | 1 | 1.4 s | Automatic; starting weapon |
+| Shotgun | 6 | 24 / 48 | 0.8 s | 7 pellets × 1 | 1.8 s | 0.35 rad spread; unlocked at 15 kills |
+| SMG | 45 | 180 / 360 | 0.08 s | 0.7 | 1.6 s | 0.08 rad spread; unlocked at 40 kills |
+| Sniper | 5 | 20 / 40 | 1.1 s | 5 | 2.2 s | Pierces up to 3 enemies; unlocked at 80 kills |
+
+Weapons also have a reserve cap and reload duration. Their tuning and unlock data live in `src/game/weapons.js`.
+
+## Enemies
+
+| Enemy | HP | Behavior |
+| --- | ---: | --- |
+| Grunt | 2 | Standard chaser |
+| Runner | 1 | Fast chaser |
+| Tank | 6 | Slow, heavily armored chaser |
+| Spitter | 2 | Keeps distance and fires slow acid projectiles |
+| Bomber | 2 | Rushes the player and explodes on contact or death |
+| Splitter | 4 | Spawns two small runners when defeated |
+| Shielded | 5 | Blocks frontal shots; flank to deal damage |
+| Boss | 120 | Cycles through charge, summon, and radial-shot phases |
+
+## Levels
+
+Each level has five waves, with the fifth wave reserved for its boss. Complete a level to unlock the next one.
+
+| Level | Name | Goal |
+| ---: | --- | --- |
+| 1 | Overgrown Outpost | Clear the outpost and defeat its brute |
+| 2 | Flooded Checkpoint | Hold the checkpoint and eliminate its commander |
+| 3 | Toxic Greenhouse | Survive the infestation and defeat the toxic-core boss |
+| 4 | Nightfall Depot | Clear the depot and bring down the night stalker |
+| 5 | Redline Citadel | Clear the citadel and end the invasion |
+
+## Screenshots
+
+No release screenshots are checked into the repository yet. Capture the main menu, a gameplay HUD, and the level-select screen from the V2 build, then add the images under `docs/screenshots/` and embed them here.
+
+## Project layout
+
+- `src/game/` — simulation, rendering, weapons, enemies, pickups, campaign, audio, and collision helpers. `engine.js` stays independent of browser APIs.
+- `src/hooks/` — keyboard input and the animation-frame game loop.
+- `src/components/` — menus, HUD, settings, and result screens.
+- `src/App.jsx` — screen state, campaign progress, and persisted settings.

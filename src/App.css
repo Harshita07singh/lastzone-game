@@ -78,6 +78,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--light-pink)
   letter-spacing: .12em;
   text-transform: uppercase;
 }
+.touch-notice {
+  display: none;
+  color: var(--pink);
+  font: 700 .68rem ui-monospace, "Courier New", monospace;
+}
 .controls {
   list-style: none;
   display: grid;
@@ -436,6 +441,33 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--light-pink)
 .stats b { color: var(--light-pink); font-size: 1.4rem; }
 
 .touch-controls { display: none; }
+@media (min-width: 701px) and (max-width: 900px) {
+  .hud {
+    min-height: 0;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .2rem 0;
+    padding: .4rem .3rem;
+  }
+  .hud-brand { grid-column: span 2; padding: 0 .35rem; }
+  .brand-mark { width: 28px; height: 28px; font-size: .7rem; }
+  .brand-name { font-size: .62rem; }
+  .brand-name small { font-size: .47rem; }
+  .fps-counter { font-size: .4rem; }
+  .hud-health { grid-column: span 2; min-width: 0; }
+  .hud-block { height: 36px; min-width: 0; padding: 0 .35rem; }
+  .hud-label { font-size: .47rem; letter-spacing: .03em; }
+  .hud-value { font-size: .84rem; }
+  .hud-heading .hud-value { font-size: .74rem; }
+  .hud-heading .hud-value small { font-size: .52rem; }
+  .hud-stat:nth-of-type(5) .hud-label { font-size: .43rem; }
+  .hud-ammo { grid-column: span 2; min-height: 52px; }
+  .weapon-status { font-size: .4rem; }
+  .weapon-slot { width: 13px; height: 10px; font-size: .42rem; }
+  .weapon-notice { font-size: .55rem; }
+  .powerup-indicator { min-width: 54px; }
+  .powerup-label, .powerup-time { font-size: .39rem; }
+  .hud-pause { min-width: 0; margin: 0 .2rem; padding: .42rem .25rem !important; font-size: .58rem; }
+}
 @media (max-width: 700px), (pointer: coarse) {
   .level-grid { grid-template-columns: 1fr; max-width: 440px; max-height: 48vh; overflow-y: auto; }
   .level-card { min-height: 74px; }
@@ -512,6 +544,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--light-pink)
   .screen { gap: .85rem; }
   .level-card { padding: .65rem .8rem; }
   .controls { width: 100%; max-width: 360px; font-size: .9rem; }
+}
+@media (pointer: coarse), (any-pointer: coarse) {
+  .touch-notice { display: block; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

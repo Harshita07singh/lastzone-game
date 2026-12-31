@@ -8,6 +8,7 @@ export default function MainMenu({ onStart, onLevelSelect, unlockedLevel, zoneSu
       <p className="menu-mark">Field report // Sector 07</p>
       <h1 className="title">LAST<span>ZONE</span></h1>
       <p className="subtitle">A last stand in the overgrowth</p>
+      <p className="touch-notice">Best played on desktop with keyboard and mouse</p>
       <button className="btn" onClick={onStart}>Deploy</button>
       <button className="btn ghost" onClick={onLevelSelect}>Level Select <small>UNLOCKED: {unlockedLevel}/5</small></button>
       <button className="btn ghost small" onClick={onToggleZoneSurvival} aria-pressed={zoneSurvival}>
