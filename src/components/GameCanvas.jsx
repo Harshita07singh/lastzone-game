@@ -3,9 +3,10 @@ import useGameLoop from "../hooks/useGameLoop";
 import useKeyboard from "../hooks/useKeyboard";
 import { ARENA } from "../game/player";
 import { createGameState, getHudSnapshot, updateGame } from "../game/engine";
-import { drawGame } from "../game/render";
+import { drawGame, drawMiniMap } from "../game/render";
 import { WEAPON_ORDER } from "../game/weapons";
-import { playSound, unlockSound } from "../game/sound";
+import { ZONE_PHASES } from "../game/zone";
+import { playSound, unlockAudio } from "../game/audio";
 
 const WEAPON_KEY_MAP = Object.fromEntries(
   WEAPON_ORDER.flatMap((weapon, index) => [
@@ -17,15 +18,16 @@ const WEAPON_KEY_MAP = Object.fromEntries(
 const SOUND_EVENTS = {
   reload_started: "reload",
   reload_complete: "reloadComplete",
-  shot_fired: "shot",
   player_hit: "damage",
   enemy_hit: "hit",
-  enemy_killed: "elimination",
+  enemy_killed: "enemyDeath",
 };
 
-export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim }) {
+export default function GameCanvas({ paused, onHud, onGameOver, onLevelComplete, highContrastAim, level = 1, zoneSurvival = false, settings }) {
   const canvasRef = useRef(null);
-  const state = useRef(createGameState());
+  const miniMapRef = useRef(null);
+  const state = useRef(createGameState({ level, zoneSurvival, settings }));
+  const fpsCounter = useRef({ elapsed: 0, frames: 0 });
   const keys = useKeyboard();
   const mouse = useRef({ x: ARENA.width / 2 + 100, y: ARENA.height / 2 });
   const pointerFiring = useRef(false);
@@ -35,7 +37,7 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
   const pendingWeapon = useRef(null);
   const pendingWeaponStep = useRef(0);
   const handlers = useRef({});
-  handlers.current = { onHud, onGameOver };
+  handlers.current = { onHud, onGameOver, onLevelComplete };
 
   const assets = useRef(null);
   if (!assets.current) {
@@ -49,10 +51,17 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
   }
   assets.current.highContrastAim = highContrastAim;
 
+  useEffect(() => {
+    state.current.settings = settings;
+  }, [settings]);
+
   const draw = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     drawGame(canvas.getContext("2d"), state.current, assets.current);
+    if (miniMapRef.current) {
+      drawMiniMap(miniMapRef.current.getContext("2d"), state.current);
+    }
   };
 
   useEffect(() => {
@@ -65,14 +74,14 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
       };
     };
     const down = (event) => {
-      if (event.button === 0) unlockSound();
+      if (event.button === 0) unlockAudio();
       if (event.button === 0 && event.pointerType !== "touch") {
         toArena(event);
         pointerFiring.current = true;
       }
     };
     const keyDown = (event) => {
-      if (event.code === "Space" || event.code === "KeyR") unlockSound();
+      if (event.code === "Space" || event.code === "KeyR") unlockAudio();
       if (!paused && !event.repeat && WEAPON_KEY_MAP[event.code]) {
         pendingWeapon.current = WEAPON_KEY_MAP[event.code];
       }
@@ -101,6 +110,13 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
 
   useGameLoop((dt) => {
     const current = state.current;
+    fpsCounter.current.elapsed += dt;
+    fpsCounter.current.frames++;
+    if (fpsCounter.current.elapsed >= 0.5) {
+      current.fps = Math.round(fpsCounter.current.frames / fpsCounter.current.elapsed);
+      fpsCounter.current.elapsed = 0;
+      fpsCounter.current.frames = 0;
+    }
     if (!current.over) {
       const pressed = keys.current;
       let moveX = (pressed.has("KeyD") || pressed.has("ArrowRight") ? 1 : 0)
@@ -125,11 +141,22 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
 
       const events = updateGame(current, input, dt);
       for (const event of events) {
-        if (SOUND_EVENTS[event.type]) {
+        if (event.type === "shot_fired") {
+          playSound("shoot", event.weapon);
+        } else if (event.type === "pickup") {
+          playSound("pickup", event.kind);
+          handlers.current.onHud(getHudSnapshot(current));
+        } else if (event.type === "zone_warning") {
+          playSound("zoneWarning");
+          handlers.current.onHud(getHudSnapshot(current));
+        } else if (SOUND_EVENTS[event.type]) {
           playSound(SOUND_EVENTS[event.type]);
         } else if (event.type === "hud_update") {
           handlers.current.onHud(getHudSnapshot(current));
-        } else if (event.type === "weapon_switched" || event.type === "weapon_unlocked") {
+        } else if (
+          event.type === "weapon_switched"
+          || event.type === "weapon_unlocked"
+        ) {
           handlers.current.onHud(getHudSnapshot(current));
         } else if (event.type === "game_over") {
           playSound("gameOver");
@@ -137,7 +164,24 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
             score: current.score,
             kills: current.kills,
             time: current.time,
+            level: current.level,
+            zonePhaseReached: current.zone.phaseReached,
           });
+        } else if (event.type === "level_complete") {
+          handlers.current.onLevelComplete({
+            score: current.score,
+            kills: current.kills,
+            time: current.time,
+            level: current.level,
+            levelName: current.levelConfig.name,
+            wave: current.waveIndex + 1,
+          });
+        } else if (
+          event.type === "wave_started"
+          || event.type === "wave_breather"
+          || event.type.startsWith("zone_")
+        ) {
+          handlers.current.onHud(getHudSnapshot(current));
         }
       }
     }
@@ -154,12 +198,39 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
       const scaleX = width / current.arena.width;
       const scaleY = height / current.arena.height;
       if (scaleX !== 1 || scaleY !== 1) {
-        for (const entity of [current.player, ...current.enemies, ...current.bullets, ...current.particles]) {
+        const entities = [
+          current.player,
+          ...current.enemies,
+          ...current.bullets,
+          ...current.enemyBullets,
+          ...current.particles,
+          ...current.pickups,
+          ...current.floatingTexts,
+        ];
+        for (const entity of entities) {
           entity.x *= scaleX;
           entity.y *= scaleY;
           if ("vx" in entity) entity.vx *= scaleX;
           if ("vy" in entity) entity.vy *= scaleY;
         }
+        for (const obstacle of current.obstacles) {
+          obstacle.x *= scaleX;
+          obstacle.y *= scaleY;
+          obstacle.width *= scaleX;
+          obstacle.height *= scaleY;
+        }
+        const zone = current.zone;
+        zone.x *= scaleX;
+        zone.y *= scaleY;
+        zone.nextX *= scaleX;
+        zone.nextY *= scaleY;
+        zone.startX *= scaleX;
+        zone.startY *= scaleY;
+        const zoneScale = Math.hypot(width / 2, height / 2)
+          / Math.hypot(current.arena.width / 2, current.arena.height / 2);
+        zone.radius *= zoneScale;
+        zone.targetRadius *= zoneScale;
+        zone.startRadius *= zoneScale;
         current.mouse.x *= scaleX;
         current.mouse.y *= scaleY;
         mouse.current.x *= scaleX;
@@ -211,6 +282,13 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
         height={640}
         aria-label="LAST ZONE battlefield. Move with WASD, aim with the mouse, and fire with left click."
       />
+      <canvas
+        ref={miniMapRef}
+        className="game-minimap"
+        width={ZONE_PHASES.minimapWidth}
+        height={ZONE_PHASES.minimapHeight}
+        aria-label="Minimap showing the safe zone, player, enemies, and pickups"
+      />
       <div className="touch-controls" aria-label="Touch controls">
         <div
           className="touch-pad"
@@ -230,7 +308,7 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
             aria-label="Reload"
             onPointerDown={(event) => {
               event.preventDefault();
-              unlockSound();
+              unlockAudio();
               reloadRequested.current = true;
             }}
           >RELOAD</button>
@@ -239,7 +317,7 @@ export default function GameCanvas({ paused, onHud, onGameOver, highContrastAim 
             aria-label="Fire"
             onPointerDown={(event) => {
               event.preventDefault();
-              unlockSound();
+              unlockAudio();
               touchFiring.current = true;
             }}
             onPointerUp={() => { touchFiring.current = false; }}

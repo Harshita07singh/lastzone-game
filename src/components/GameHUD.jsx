@@ -1,16 +1,22 @@
+import FPSCounter from "./FPSCounter";
+
 export function formatTime(t) {
   const m = Math.floor(t / 60)
   const s = Math.floor(t % 60)
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
-export default function GameHUD({ hud, best, onPause }) {
+export default function GameHUD({ hud, best, onPause, settings }) {
   const pct = Math.max(0, Math.min(100, (hud.hp / hud.maxHp) * 100))
   return (
-    <header className="hud" aria-label="Game status">
+    <header className={`hud ${hud.pickupFlashTimer > 0 ? 'pickup-flash' : ''}`} aria-label="Game status">
       <div className="hud-brand">
         <span className="brand-mark" aria-hidden="true">LZ</span>
-        <span className="brand-name">LAST ZONE<small>FIELD OPS</small></span>
+        <span className="brand-name">
+          LAST ZONE
+          <small>LEVEL {hud.level} // WAVE {hud.wave}/{hud.totalWaves}</small>
+          <FPSCounter fps={hud.fps} visible={settings && settings.showFps} />
+        </span>
       </div>
       <div className="hud-block hud-health">
         <div className="hud-heading">
@@ -47,6 +53,23 @@ export default function GameHUD({ hud, best, onPause }) {
               aria-label={`${weapon.name}, slot ${weapon.slot}${weapon.owned ? ', owned' : ', locked'}${weapon.selected ? ', selected' : ''}`}
               aria-current={weapon.selected ? 'true' : undefined}
             >{weapon.slot}</span>
+          ))}
+        </div>
+        <div className="powerup-tray" aria-label="Active power-ups">
+          {hud.activePowerups.map((powerup) => (
+            <div className="powerup-indicator" key={powerup.id} aria-label={`${powerup.name}, ${Math.ceil(powerup.timeLeft)} seconds remaining`}>
+              <span className="powerup-icon" style={{ color: powerup.color }}>{powerup.icon}</span>
+              <span className="powerup-label">{powerup.name}</span>
+              <span className="powerup-time">{Math.ceil(powerup.timeLeft)}s</span>
+              <span className="powerup-countdown" aria-hidden="true">
+                <span
+                  style={{
+                    width: `${Math.max(0, Math.min(100, (powerup.timeLeft / powerup.duration) * 100))}%`,
+                    backgroundColor: powerup.color,
+                  }}
+                />
+              </span>
+            </div>
           ))}
         </div>
       </div>

@@ -24,7 +24,7 @@ body {
   font-family: "Trebuchet MS", "Arial Narrow", sans-serif;
 }
 button { font: inherit; }
-button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px; }
 
 .screen {
   min-height: 100vh;
@@ -51,6 +51,7 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   background-position: center;
   image-rendering: pixelated;
 }
+.menu { gap: .85rem; }
 .menu > * { position: relative; z-index: 1; }
 .title {
   color: var(--light-pink);
@@ -91,6 +92,37 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
 }
 .controls b { color: var(--light-pink); }
 .best { color: var(--pink); font-weight: 700; }
+.level-grid {
+  width: min(100%, 760px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .65rem;
+}
+.level-card {
+  min-height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: .3rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--pink-shadow);
+  border-left: 4px solid var(--rose);
+  background: #1d271beF;
+  color: var(--light-pink);
+  text-align: left;
+  cursor: pointer;
+}
+.level-card:hover:not(.locked) { background: var(--olive); border-color: var(--pink); }
+.level-card-number {
+  color: var(--pink);
+  font: 700 .6rem ui-monospace, "Courier New", monospace;
+  letter-spacing: .12em;
+}
+.level-card b { font: 900 .9rem ui-monospace, "Courier New", monospace; }
+.level-card small { color: var(--muted); font-size: .68rem; line-height: 1.35; }
+.level-card.locked { opacity: .48; cursor: not-allowed; border-left-color: var(--olive-mid); }
+.level-complete-name { color: var(--pink); font: 700 .8rem ui-monospace, "Courier New", monospace; }
 
 .btn {
   min-width: 210px;
@@ -258,6 +290,32 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   white-space: nowrap;
   pointer-events: none;
 }
+.powerup-tray { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .25rem; }
+.powerup-indicator {
+  min-width: 62px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0 3px;
+}
+.powerup-icon { font: 900 .55rem ui-monospace, "Courier New", monospace; }
+.powerup-label, .powerup-time {
+  color: var(--light-pink);
+  font: 700 .43rem ui-monospace, "Courier New", monospace;
+  white-space: nowrap;
+}
+.powerup-time { color: var(--pink); }
+.powerup-countdown {
+  height: 2px;
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  background: #151d14;
+}
+.powerup-countdown span { height: 100%; display: block; }
+.hud.pickup-flash { animation: pickup-hud-flash .18s ease-in-out alternate 3; }
+@keyframes pickup-hud-flash {
+  to { box-shadow: 0 0 12px var(--light-pink), 0 4px 0 #151d14; }
+}
 .hud-pause {
   min-width: 82px;
   display: flex;
@@ -283,6 +341,17 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   display: block;
   cursor: crosshair;
   touch-action: none;
+}
+.game-minimap {
+  position: absolute;
+  z-index: 3;
+  top: .75rem;
+  right: .75rem;
+  width: 120px;
+  height: 80px;
+  border: 1px solid var(--pink);
+  box-shadow: 0 2px 8px #0009;
+  pointer-events: none;
 }
 .overlay {
   position: absolute;
@@ -313,6 +382,45 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   text-transform: uppercase;
 }
 .panel h2.danger { color: var(--rose); }
+.settings-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: #1d271beF;
+}
+.settings-panel { width: min(100%, 440px); }
+.setting-row {
+  width: 100%;
+  display: grid;
+  gap: .45rem;
+  color: var(--light-pink);
+  font: 700 .78rem ui-monospace, "Courier New", monospace;
+  text-align: left;
+}
+.setting-row span { display: flex; justify-content: space-between; }
+.setting-row b { color: var(--pink); }
+.setting-row input { width: 100%; accent-color: var(--rose); }
+.setting-check {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  color: var(--light-pink);
+  font-size: .82rem;
+  text-align: left;
+}
+.setting-check input { width: 1rem; height: 1rem; accent-color: var(--rose); }
+.fps-counter {
+  display: block;
+  margin-top: .12rem;
+  color: var(--pink);
+  font: 700 .46rem ui-monospace, "Courier New", monospace;
+  letter-spacing: .06em;
+}
 .stats {
   width: 100%;
   display: grid;
@@ -329,6 +437,8 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
 
 .touch-controls { display: none; }
 @media (max-width: 700px), (pointer: coarse) {
+  .level-grid { grid-template-columns: 1fr; max-width: 440px; max-height: 48vh; overflow-y: auto; }
+  .level-card { min-height: 74px; }
   .game-wrap { justify-content: flex-start; gap: .4rem; padding: .45rem; }
   .hud {
     min-height: 0;
@@ -340,6 +450,7 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   .brand-mark { width: 28px; height: 28px; font-size: .7rem; }
   .brand-name { font-size: .62rem; }
   .brand-name small { font-size: .47rem; }
+  .fps-counter { font-size: .4rem; }
   .hud-health { grid-column: span 2; min-width: 0; }
   .hud-block { height: 36px; min-width: 0; padding: 0 .35rem; }
   .hud-label { font-size: .47rem; letter-spacing: .03em; }
@@ -351,6 +462,8 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   .weapon-status { font-size: .4rem; }
   .weapon-slot { width: 13px; height: 10px; font-size: .42rem; }
   .weapon-notice { font-size: .55rem; }
+  .powerup-indicator { min-width: 54px; }
+  .powerup-label, .powerup-time { font-size: .39rem; }
   .hud-pause { min-width: 0; margin: 0 .2rem; padding: .42rem .25rem !important; font-size: .58rem; }
   .stage { flex: 1 1 auto; }
   .touch-controls {
@@ -397,6 +510,7 @@ button:focus-visible { outline: 2px solid var(--light-pink); outline-offset: 3px
   .hud-stat:nth-of-type(5) .hud-label { font-size: .4rem; }
   .hud-pause { font-size: .52rem; }
   .screen { gap: .85rem; }
+  .level-card { padding: .65rem .8rem; }
   .controls { width: 100%; max-width: 360px; font-size: .9rem; }
 }
 @media (prefers-reduced-motion: reduce) {

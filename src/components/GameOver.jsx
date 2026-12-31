@@ -11,6 +11,7 @@ export default function GameOver({ result, best, newBest, onRestart, onQuit }) {
           <div><span>Eliminations</span><b>{result.kills}</b></div>
           <div><span>Survived</span><b>{formatTime(result.time)}</b></div>
           <div><span>Session best</span><b>{best}</b></div>
+          <div><span>Zone phase reached</span><b>{result.zonePhaseReached || '—'}</b></div>
         </div>
         <button className="btn" onClick={onRestart}>Play again</button>
         <button className="btn ghost" onClick={onQuit}>Main menu</button>

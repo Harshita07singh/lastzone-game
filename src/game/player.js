@@ -1,3 +1,5 @@
+import { moveCircleWithObstacles } from "./collision.js";
+
 export const ARENA = { width: 960, height: 640 };
 const ACCEL = 2400;
 const FRICTION = 8;
@@ -16,7 +18,15 @@ export function createPlayer(arena = ARENA) {
   };
 }
 
-export function updatePlayer(p, moveX, moveY, dt, arena = ARENA) {
+export function updatePlayer(
+  p,
+  moveX,
+  moveY,
+  dt,
+  arena = ARENA,
+  speedMultiplier = 1,
+  obstacles = [],
+) {
   let ix = moveX;
   let iy = moveY;
   if (ix && iy) {
@@ -29,35 +39,22 @@ export function updatePlayer(p, moveX, moveY, dt, arena = ARENA) {
     iy /= inputLength;
   }
 
-  p.vx += ix * ACCEL * dt;
-  p.vy += iy * ACCEL * dt;
+  p.vx += ix * ACCEL * speedMultiplier * dt;
+  p.vy += iy * ACCEL * speedMultiplier * dt;
   const damp = Math.exp(-FRICTION * dt); // smooth slowdown
   p.vx *= damp;
   p.vy *= damp;
   const speed = Math.hypot(p.vx, p.vy);
-  if (speed > MAX_SPEED) {
-    p.vx = (p.vx / speed) * MAX_SPEED;
-    p.vy = (p.vy / speed) * MAX_SPEED;
+  const maxSpeed = MAX_SPEED * speedMultiplier;
+  if (speed > maxSpeed) {
+    p.vx = (p.vx / speed) * maxSpeed;
+    p.vy = (p.vy / speed) * maxSpeed;
   }
 
-  p.x += p.vx * dt;
-  p.y += p.vy * dt;
-  // keep inside the arena
-  if (p.x < p.r) {
-    p.x = p.r;
-    p.vx = 0;
-  }
-  if (p.x > arena.width - p.r) {
-    p.x = arena.width - p.r;
-    p.vx = 0;
-  }
-  if (p.y < p.r) {
-    p.y = p.r;
-    p.vy = 0;
-  }
-  if (p.y > arena.height - p.r) {
-    p.y = arena.height - p.r;
-    p.vy = 0;
-  }
+  const previousX = p.x;
+  const previousY = p.y;
+  moveCircleWithObstacles(p, p.vx * dt, p.vy * dt, obstacles, arena);
+  if (p.x !== previousX + p.vx * dt) p.vx = 0;
+  if (p.y !== previousY + p.vy * dt) p.vy = 0;
   p.hurt = Math.max(0, p.hurt - dt);
 }
